@@ -74,6 +74,12 @@ func init() {
 	rootCmd.Flags().String("signing-keystore-password", "", "Signing keystore password")
 	cobra.CheckErr(viper.BindPFlag("signing_keystore_password", rootCmd.Flags().Lookup("signing-keystore-password")))
 
+	rootCmd.Flags().String("storage-terms-allowlist", "", "Storage terms IDs each provider may create data sets with: <payee>=<id>[,<id>...] and default=<id> entries, separated by semicolons or whitespace")
+	cobra.CheckErr(viper.BindPFlag("storage_terms_allowlist", rootCmd.Flags().Lookup("storage-terms-allowlist")))
+
+	rootCmd.Flags().Bool("require-storage-terms", false, "Refuse data set creates that carry no storage terms ID")
+	cobra.CheckErr(viper.BindPFlag("require_storage_terms", rootCmd.Flags().Lookup("require-storage-terms")))
+
 	rootCmd.Flags().Bool("insecure-did-resolution", false, "Enable insecure did resolution over http")
 	cobra.CheckErr(viper.BindPFlag("insecure_did_resolution", rootCmd.Flags().Lookup("insecure-did-resolution")))
 	cobra.CheckErr(rootCmd.Flags().MarkHidden("insecure-did-resolution"))
@@ -162,7 +168,11 @@ func run(cmd *cobra.Command, args []string) error {
 	}
 
 	// Create UCAN server (UCAN 1.0 via ucantone + libforge)
-	var ucanSvrOpts []server.Option
+	termsPolicy, err := cfg.StorageTermsPolicy()
+	if err != nil {
+		return err
+	}
+	ucanSvrOpts := []server.Option{server.WithStorageTermsPolicy(termsPolicy)}
 	if cfg.InsecureDIDResolution {
 		ucanSvrOpts = append(ucanSvrOpts, server.WithInsecureDIDResolution())
 	}
@@ -181,6 +191,8 @@ func run(cmd *cobra.Command, args []string) error {
 	cmd.Printf("  Signer address: %s\n", s.GetAddress().Hex())
 	cmd.Printf("  Chain ID: %s\n", chainID.String())
 	cmd.Printf("  Verifying contract: %s\n", cfg.ServiceContractAddress)
+	cmd.Printf("  Storage terms allowlist: %q\n", cfg.StorageTermsAllowlist)
+	cmd.Printf("  Require storage terms: %t\n", cfg.RequireStorageTerms)
 	cmd.Printf("  Host: %s\n", cfg.Host)
 	cmd.Printf("  Port: %d\n", cfg.Port)
 

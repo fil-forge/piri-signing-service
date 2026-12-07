@@ -16,11 +16,13 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/fil-forge/piri-signing-service/pkg/server/handlers"
+	"github.com/fil-forge/piri-signing-service/pkg/storageterms"
 	"github.com/fil-forge/piri-signing-service/pkg/types"
 )
 
 type config struct {
 	insecureDidResolution bool
+	storageTerms          storageterms.Policy
 	log                   *zap.SugaredLogger
 }
 
@@ -29,6 +31,15 @@ type Option func(*config) error
 func WithInsecureDIDResolution() Option {
 	return func(c *config) error {
 		c.insecureDidResolution = true
+		return nil
+	}
+}
+
+// WithStorageTermsPolicy sets which storage terms IDs the service signs data
+// set creates for. Without it, the service signs every create.
+func WithStorageTermsPolicy(p storageterms.Policy) Option {
+	return func(c *config) error {
+		c.storageTerms = p
 		return nil
 	}
 }
@@ -86,7 +97,7 @@ func New(id identity.Identity, signer types.OperationSigner, opts ...Option) (ht
 	)
 
 	srv.Handle(access.Grant.Command, binding.NewHandler(handlers.NewAccessGrantHandler(id)))
-	srv.Handle(sign.DataSetCreate.Command, binding.NewHandler(handlers.NewDataSetCreateHandler(id, signer)))
+	srv.Handle(sign.DataSetCreate.Command, binding.NewHandler(handlers.NewDataSetCreateHandler(id, signer, cfg.storageTerms)))
 	srv.Handle(sign.DataSetDelete.Command, binding.NewHandler(handlers.NewDataSetDeleteHandler(id, signer)))
 	srv.Handle(sign.PiecesAdd.Command, binding.NewHandler(handlers.NewPiecesAddHandler(id, signer)))
 	srv.Handle(sign.PiecesRemoveSchedule.Command, binding.NewHandler(handlers.NewPiecesRemoveScheduleHandler(id, signer)))

@@ -45,13 +45,13 @@ func fixedSigner(t *testing.T) *signer.Signer {
 // startSigningService runs the signing service's UCAN server over HTTP and
 // returns its identity and a client for it. The service issues its own
 // invocations, which needs no delegation.
-func startSigningService(t *testing.T, s *signer.Signer) (identity.Identity, *client.Client) {
+func startSigningService(t *testing.T, s *signer.Signer, opts ...server.Option) (identity.Identity, *client.Client) {
 	t.Helper()
 	serviceDID, err := did.Parse("did:web:signer.test")
 	require.NoError(t, err)
 	service := identity.Identity{Issuer: multikey.NewIssuer(serviceDID, testutil.RandomMultikeySigner(t))}
 
-	handler, err := server.New(service, s)
+	handler, err := server.New(service, s, opts...)
 	require.NoError(t, err)
 	httpServer := httptest.NewServer(handler)
 	t.Cleanup(httpServer.Close)

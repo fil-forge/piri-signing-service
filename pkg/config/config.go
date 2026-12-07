@@ -12,6 +12,8 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/spf13/viper"
+
+	"github.com/fil-forge/piri-signing-service/pkg/storageterms"
 )
 
 const (
@@ -38,6 +40,12 @@ type Config struct {
 	SigningKeyPath          string `mapstructure:"signing_key_path"`
 	SigningKeystorePath     string `mapstructure:"signing_keystore_path"`
 	SigningKeystorePassword string `mapstructure:"signing_keystore_password"`
+
+	// StorageTermsAllowlist lists the storage terms IDs each provider may
+	// create data sets with; see storageterms.New for the format.
+	StorageTermsAllowlist string `mapstructure:"storage_terms_allowlist"`
+	// RequireStorageTerms refuses data set creates without a terms ID.
+	RequireStorageTerms bool `mapstructure:"require_storage_terms"`
 
 	// development server settings
 	InsecureDIDResolution bool `mapstructure:"insecure_did_resolution"`
@@ -134,7 +142,16 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("signing_keystore_password is required when using signing_keystore_path")
 	}
 
+	if _, err := c.StorageTermsPolicy(); err != nil {
+		return err
+	}
+
 	return nil
+}
+
+// StorageTermsPolicy returns the storage terms policy the configuration sets.
+func (c *Config) StorageTermsPolicy() (storageterms.Policy, error) {
+	return storageterms.New(c.StorageTermsAllowlist, c.RequireStorageTerms)
 }
 
 // ContractAddr returns the contract address as a common.Address

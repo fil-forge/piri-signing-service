@@ -36,6 +36,7 @@ pkg/
   signer/               # Core EIP-712 signer: SignCreateDataSet,
                         #   SignCreateDataSetWithStorageTerms, SignAddPieces,
                         #   SignSchedulePieceRemovals, SignDeleteDataSet, Recover* helpers
+  storageterms/         # Storage terms policy: per-payee allowlist, default ID, require switch
   types/                # SigningService + OperationSigner interfaces, health response type
   handlers/             # /healthcheck handler
   server/               # UCAN 1.0 HTTP server construction (ucantone), DID resolvers
@@ -84,7 +85,7 @@ argument types defined in `github.com/fil-forge/libforge` (`commands/access`,
 | Command | Handler | Notes |
 |---|---|---|
 | `/access/grant` | `pkg/server/handlers/access_grant.go` | Issues 1-hour delegations, one per requested attenuation; only `/pdp/sign/*` commands are grantable; delegations attached to the response container, CIDs in the receipt OK |
-| `/pdp/sign/dataset/create` | `pkg/server/handlers/sign.go` | Signs `CreateDataSetWithStorageTerms` when the arguments carry `storageTermsId` (exactly 32 bytes; the all-zero ID counts as present), and `CreateDataSet` when they do not. The service signs any terms ID an authorized caller sends |
+| `/pdp/sign/dataset/create` | `pkg/server/handlers/sign.go` | Signs `CreateDataSetWithStorageTerms` when the arguments carry `storageTermsId` (exactly 32 bytes; the all-zero ID counts as present), and `CreateDataSet` when they do not. Which IDs it signs, and whether it signs creates without one, follow the storage terms policy (`pkg/storageterms`, keyed by payee; see the README) |
 | `/pdp/sign/dataset/delete` | `pkg/server/handlers/sign.go` | |
 | `/pdp/sign/pieces/add` | `pkg/server/handlers/sign.go` | |
 | `/pdp/sign/pieces/remove/schedule` | `pkg/server/handlers/sign.go` | |

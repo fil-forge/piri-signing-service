@@ -11,6 +11,7 @@ import (
 	"github.com/fil-forge/ucantone/ucan"
 	logging "github.com/ipfs/go-log/v2"
 
+	"github.com/fil-forge/piri-signing-service/pkg/storageterms"
 	"github.com/fil-forge/piri-signing-service/pkg/types"
 )
 
@@ -26,8 +27,9 @@ func newInvalidResourceError(expected, actual string) error {
 }
 
 // NewDataSetCreateHandler wraps the underlying eip712 signer in a
-// binding UCAN handler for /pdp/sign/dataset/create.
-func NewDataSetCreateHandler(id ucan.Issuer, signer types.OperationSigner) binding.HandlerFunc[*sign.DataSetCreateArguments, *sign.DataSetCreateOK] {
+// binding UCAN handler for /pdp/sign/dataset/create. It signs only creates
+// the storage terms policy allows.
+func NewDataSetCreateHandler(id ucan.Issuer, signer types.OperationSigner, policy storageterms.Policy) binding.HandlerFunc[*sign.DataSetCreateArguments, *sign.DataSetCreateOK] {
 	return func(req *binding.Request[*sign.DataSetCreateArguments], res *binding.Response[*sign.DataSetCreateOK]) error {
 		args := req.Task().Arguments()
 		inv := req.Invocation()
@@ -49,6 +51,13 @@ func NewDataSetCreateHandler(id ucan.Issuer, signer types.OperationSigner) bindi
 		// ID present, including the all-zero ID, the contract expects the
 		// storage terms type.
 		payee := common.BytesToAddress(args.Payee)
+		var termsID *storageterms.ID
+		if args.StorageTermsID != nil {
+			termsID = &args.StorageTermsID.Value
+		}
+		if err := policy.Check(payee, termsID); err != nil {
+			return res.SetFailure(err)
+		}
 		metadata := toEIP712MetadataEntries(args.Metadata)
 		var (
 			s   *eip712.AuthSignature
