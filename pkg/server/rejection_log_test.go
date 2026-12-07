@@ -105,7 +105,8 @@ func unresolvableDIDWebIssuer(t *testing.T) ucan.Issuer {
 	t.Helper()
 	host := httptest.NewServer(http.NotFoundHandler())
 	t.Cleanup(host.Close)
-	hostPort := strings.TrimPrefix(host.URL, "http://")
+	// did:web refuses an IP address as host, so name the loopback host.
+	hostPort := strings.Replace(strings.TrimPrefix(host.URL, "http://"), "127.0.0.1", "localhost", 1)
 	issuerDID, err := did.Parse("did:web:" + strings.ReplaceAll(hostPort, ":", "%3A"))
 	require.NoError(t, err)
 	return multikey.NewIssuer(issuerDID, testutil.RandomMultikeySigner(t))
