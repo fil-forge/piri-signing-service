@@ -106,6 +106,47 @@ The following must be provided (no defaults):
 - `service_contract_address` - FilecoinWarmStorageService contract address
 - Either `signing_key` OR `signing_key_path` OR `signing_keystore_path` + `signing_keystore_password`
 
+### Storage terms policy
+
+`/pdp/sign/dataset/create` signs `CreateDataSetWithStorageTerms` when the
+request carries a storage terms ID and `CreateDataSet` when it does not. Two
+settings limit what it signs. Both are off by default, and with neither set
+the service signs any terms ID and any create without one.
+
+| Setting | Env var | Flag | Effect |
+|---|---|---|---|
+| `storage_terms_allowlist` | `SIGNING_SERVICE_STORAGE_TERMS_ALLOWLIST` | `--storage-terms-allowlist` | Which terms IDs each provider may create data sets with |
+| `require_storage_terms` | `SIGNING_SERVICE_REQUIRE_STORAGE_TERMS` | `--require-storage-terms` | `true` refuses creates without a terms ID |
+
+A provider is identified by the payee address in the request. The contract
+verifies a create signature against the registry payee of the provider that
+submits the create, so a signature made for one payee works only for the
+provider registered with that payee. The UCAN issuer does not identify a
+provider: the service grants delegations to any issuer that asks.
+
+The allowlist is one string of entries separated by semicolons or whitespace.
+Each entry is `<payee>=<terms ID>[,<terms ID>...]`, or `default=<terms ID>` for
+the one terms ID every provider without its own entry may use. Terms IDs are
+`0x` and 64 hex digits.
+
+```bash
+export SIGNING_SERVICE_STORAGE_TERMS_ALLOWLIST="\
+default=0x0000000000000000000000000000000000000000000000000000000000000001;\
+0x1111111111111111111111111111111111111111=0x0000000000000000000000000000000000000000000000000000000000000001,0x0000000000000000000000000000000000000000000000000000000000000002"
+export SIGNING_SERVICE_REQUIRE_STORAGE_TERMS=true
+```
+
+Once an allowlist is set, a provider with its own entry may use only the IDs in
+it, and any other provider may use only the default. With no default, a
+provider without an entry can create no data set with a terms ID. A malformed
+allowlist stops the service at startup.
+
+A refused create gets a failure receipt naming the provider's payee and the
+terms ID: `StorageTermsNotAllowed` for an ID outside the provider's list, and
+`StorageTermsRequired` for a create without one while `require_storage_terms`
+is on. The server logs each one with the other rejected invocations, under
+`rejected UCAN invocation`.
+
 
 ## Service deployment
 

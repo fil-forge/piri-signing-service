@@ -16,6 +16,7 @@ import (
 
 	"github.com/fil-forge/piri-signing-service/pkg/server/handlers"
 	"github.com/fil-forge/piri-signing-service/pkg/signer"
+	"github.com/fil-forge/piri-signing-service/pkg/storageterms"
 )
 
 // createTestSigner creates a test eip712 signer with a random key.
@@ -34,7 +35,7 @@ func TestSignCreateDataSet_Success(t *testing.T) {
 	service := testutil.RandomIssuer(t)
 
 	s := createTestSigner(t)
-	handler := handlers.NewDataSetCreateHandler(service, s)
+	handler := handlers.NewDataSetCreateHandler(service, s, storageterms.Policy{})
 
 	testPayee := common.HexToAddress("0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb")
 
@@ -69,7 +70,7 @@ func TestSignCreateDataSet_InvalidResource(t *testing.T) {
 	service := testutil.RandomIssuer(t)
 
 	s := createTestSigner(t)
-	handler := handlers.NewDataSetCreateHandler(service, s)
+	handler := handlers.NewDataSetCreateHandler(service, s, storageterms.Policy{})
 
 	testPayee := common.HexToAddress("0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb")
 

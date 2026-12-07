@@ -26,6 +26,16 @@ signing_key: "0x0000000000000000000000000000000000000000"
 # signing_keystore_path: /path/to/your/signing-keystore.json
 # signing_keystore_password: your-signing-keystore-password
 
+# Storage terms policy (optional; with neither set, every create is signed)
+# Which storage terms IDs each provider, named by its payee address, may create
+# data sets with. Entries are separated by semicolons or whitespace; "default"
+# is the one ID for providers without an entry.
+# storage_terms_allowlist: >-
+#   0x1111111111111111111111111111111111111111=0x0000000000000000000000000000000000000000000000000000000000000001
+#   default=0x0000000000000000000000000000000000000000000000000000000000000001
+# Refuse data set creates that carry no storage terms ID.
+# require_storage_terms: false
+
 # Environment variable overrides:
 # You can override any of these settings using environment variables:
 #   SIGNING_SERVICE_HOST=0.0.0.0
@@ -36,6 +46,8 @@ signing_key: "0x0000000000000000000000000000000000000000"
 #   SIGNING_SERVICE_SIGNING_KEY_PATH=/secure/path/to/signing-key.hex
 #   SIGNING_SERVICE_SIGNING_KEYSTORE_PATH=/secure/path/to/signing-keystore.json
 #   SIGNING_SERVICE_SIGNING_KEYSTORE_PASSWORD=your-signing-keystore-password
+#   SIGNING_SERVICE_STORAGE_TERMS_ALLOWLIST="default=0x...;0xPayee=0x...,0x..."
+#   SIGNING_SERVICE_REQUIRE_STORAGE_TERMS=true
 
 # Command-line flag overrides:
 # You can override any setting via command-line flags:
