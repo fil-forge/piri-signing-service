@@ -38,6 +38,22 @@ type SigningService interface {
 		options ...invocation.Option,
 	) (*eip712.AuthSignature, error)
 
+	// SignCreateDataSetWithStorageTerms signs a CreateDataSetWithStorageTerms
+	// operation, which creates a data set under the storage terms record
+	// storageTermsID. Use it whenever the create payload carries a terms ID,
+	// including the all-zero ID. The returned SignedData is the EIP-712 digest
+	// that was signed.
+	SignCreateDataSetWithStorageTerms(
+		ctx context.Context,
+		issuer ucan.Issuer,
+		dataSet *big.Int,
+		payee common.Address,
+		metadata []eip712.MetadataEntry,
+		storageTermsID [32]byte,
+		proofs []ucan.Delegation,
+		options ...invocation.Option,
+	) (*eip712.AuthSignature, error)
+
 	// SignAddPieces signs an AddPieces operation. The pieceProofs field
 	// carries the per-piece blob/accept invocation CIDs that prove
 	// sub-pieces; the referenced invocations and their pdp/accept receipts
@@ -79,6 +95,10 @@ type SigningService interface {
 type OperationSigner interface {
 	// SignCreateDataSet signs a CreateDataSet operation
 	SignCreateDataSet(dataSet *big.Int, payee common.Address, metadata []eip712.MetadataEntry) (*eip712.AuthSignature, error)
+
+	// SignCreateDataSetWithStorageTerms signs a CreateDataSetWithStorageTerms
+	// operation for the storage terms record storageTermsID
+	SignCreateDataSetWithStorageTerms(dataSet *big.Int, payee common.Address, metadata []eip712.MetadataEntry, storageTermsID [32]byte) (*eip712.AuthSignature, error)
 
 	// SignAddPieces signs an AddPieces operation
 	SignAddPieces(dataSet *big.Int, nonce *big.Int, pieceData [][]byte, metadata [][]eip712.MetadataEntry) (*eip712.AuthSignature, error)

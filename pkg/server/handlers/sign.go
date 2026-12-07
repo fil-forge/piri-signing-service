@@ -38,13 +38,27 @@ func NewDataSetCreateHandler(id ucan.Issuer, signer types.OperationSigner) bindi
 			"dataset", args.DataSet.String(),
 			"payee", args.Payee,
 			"metadata", args.Metadata.Values,
+			"storageTermsId", storageTermsIDField(args.StorageTermsID),
 		)
 		// issuer must have a delegation to use the service (cannot be self-signed)
 		if subj := req.Task().Subject().String(); subj != id.DID().String() {
 			return res.SetFailure(newInvalidResourceError(id.DID().String(), subj))
 		}
 
-		s, err := signer.SignCreateDataSet(args.DataSet, common.BytesToAddress(args.Payee), toEIP712MetadataEntries(args.Metadata))
+		// The arguments decoder accepts only a 32-byte terms ID. With a terms
+		// ID present, including the all-zero ID, the contract expects the
+		// storage terms type.
+		payee := common.BytesToAddress(args.Payee)
+		metadata := toEIP712MetadataEntries(args.Metadata)
+		var (
+			s   *eip712.AuthSignature
+			err error
+		)
+		if args.StorageTermsID != nil {
+			s, err = signer.SignCreateDataSetWithStorageTerms(args.DataSet, payee, metadata, args.StorageTermsID.Value)
+		} else {
+			s, err = signer.SignCreateDataSet(args.DataSet, payee, metadata)
+		}
 		if err != nil {
 			return fmt.Errorf("signing create dataset: %w", err)
 		}
@@ -151,6 +165,15 @@ func toLibforgeAuthSig(s *eip712.AuthSignature) sign.AuthSignature {
 		SignedData: s.SignedData,
 		Signer:     s.Signer.Bytes(),
 	}
+}
+
+// storageTermsIDField renders a terms ID for the log, with "none" when the
+// request carries none.
+func storageTermsIDField(id *sign.StorageTermsID) string {
+	if id == nil {
+		return "none"
+	}
+	return common.Hash(id.Value).Hex()
 }
 
 func toEIP712MetadataEntries(m sign.Metadata) []eip712.MetadataEntry {

@@ -101,6 +101,34 @@ func (c *Client) SignCreateDataSet(
 	return c.execAuthSignatureRequest(ctx, inv, execution.WithDelegations(proofs...))
 }
 
+// SignCreateDataSetWithStorageTerms signs a CreateDataSetWithStorageTerms
+// operation via UCAN invocation. It sends the same command as
+// SignCreateDataSet with the storage terms ID set. A service built before
+// storage terms ignores the ID and returns a CreateDataSet signature, so a
+// caller should compare the returned SignedData with its own digest.
+func (c *Client) SignCreateDataSetWithStorageTerms(
+	ctx context.Context,
+	issuer ucan.Issuer,
+	dataSet *big.Int,
+	payee common.Address,
+	metadata []eip712.MetadataEntry,
+	storageTermsID [32]byte,
+	proofs []ucan.Delegation,
+	options ...invocation.Option,
+) (*eip712.AuthSignature, error) {
+	args := &sign.DataSetCreateArguments{
+		DataSet:        dataSet,
+		Payee:          payee.Bytes(),
+		Metadata:       fromEIP712MetadataEntries(metadata),
+		StorageTermsID: &sign.StorageTermsID{Value: storageTermsID},
+	}
+	inv, err := sign.DataSetCreate.Invoke(issuer, c.ServiceDID, args, c.mergeOptionsWithProofs(options, proofs)...)
+	if err != nil {
+		return nil, fmt.Errorf("invoking %s: %w", sign.DataSetCreate.Command, err)
+	}
+	return c.execAuthSignatureRequest(ctx, inv, execution.WithDelegations(proofs...))
+}
+
 // SignAddPieces signs an AddPieces operation via UCAN invocation. The
 // caller MUST supply a proofContainer that includes every blob/accept
 // invocation referenced by pieceProofs[].Proofs, plus their pdp/accept

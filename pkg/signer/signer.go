@@ -51,6 +51,15 @@ func (s *Signer) SignCreateDataSet(clientDataSetId *big.Int, payee common.Addres
 	return s.signTypedData("CreateDataSet", message)
 }
 
+// SignCreateDataSetWithStorageTerms signs a CreateDataSetWithStorageTerms
+// operation, which creates a data set under the storage terms record
+// storageTermsId. The contract requires this type whenever the create payload
+// carries a terms ID, including the all-zero ID.
+func (s *Signer) SignCreateDataSetWithStorageTerms(clientDataSetId *big.Int, payee common.Address, metadata []eip712.MetadataEntry, storageTermsId [32]byte) (*eip712.AuthSignature, error) {
+	message := eip712.CreateDataSetWithStorageTermsMessage(clientDataSetId, payee, metadata, storageTermsId)
+	return s.signTypedData(eip712.CreateDataSetWithStorageTermsPrimaryType, message)
+}
+
 // RecoverCreateDataSetSigner recovers the signer address from a CreateDataSet signature
 func (s *Signer) RecoverCreateDataSetSigner(clientDataSetId *big.Int, payee common.Address, metadata []eip712.MetadataEntry, signature *eip712.AuthSignature) (common.Address, error) {
 	// Convert metadata to the format expected by apitypes

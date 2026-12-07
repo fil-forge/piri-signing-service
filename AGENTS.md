@@ -33,7 +33,8 @@ Module: `github.com/fil-forge/piri-signing-service`, Go 1.25.
 main.go                  # Cobra CLI entry point: config, key loading, Echo server, routes
 pkg/
   config/               # Viper config: flags > SIGNING_SERVICE_* env > signer.yaml (cwd) > defaults
-  signer/               # Core EIP-712 signer: SignCreateDataSet, SignAddPieces,
+  signer/               # Core EIP-712 signer: SignCreateDataSet,
+                        #   SignCreateDataSetWithStorageTerms, SignAddPieces,
                         #   SignSchedulePieceRemovals, SignDeleteDataSet, Recover* helpers
   types/                # SigningService + OperationSigner interfaces, health response type
   handlers/             # /healthcheck handler
@@ -83,7 +84,7 @@ argument types defined in `github.com/fil-forge/libforge` (`commands/access`,
 | Command | Handler | Notes |
 |---|---|---|
 | `/access/grant` | `pkg/server/handlers/access_grant.go` | Issues 1-hour delegations, one per requested attenuation; only `/pdp/sign/*` commands are grantable; delegations attached to the response container, CIDs in the receipt OK |
-| `/pdp/sign/dataset/create` | `pkg/server/handlers/sign.go` | |
+| `/pdp/sign/dataset/create` | `pkg/server/handlers/sign.go` | Signs `CreateDataSetWithStorageTerms` when the arguments carry `storageTermsId` (exactly 32 bytes; the all-zero ID counts as present), and `CreateDataSet` when they do not. The service signs any terms ID an authorized caller sends |
 | `/pdp/sign/dataset/delete` | `pkg/server/handlers/sign.go` | |
 | `/pdp/sign/pieces/add` | `pkg/server/handlers/sign.go` | |
 | `/pdp/sign/pieces/remove/schedule` | `pkg/server/handlers/sign.go` | |
