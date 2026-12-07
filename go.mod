@@ -4,8 +4,8 @@ go 1.27.0
 
 require (
 	github.com/ethereum/go-ethereum v1.16.7
-	github.com/fil-forge/filecoin-services/go v0.0.0-20260507172456-36ebe4467390
-	github.com/fil-forge/libforge v0.0.0-20261205101015-39b7b09d7a70
+	github.com/fil-forge/filecoin-services/go v0.0.0-20261207074124-485c3f4d4704
+	github.com/fil-forge/libforge v0.0.0-20261207081842-301e17c6dcb5
 	github.com/fil-forge/ucantone v0.0.0-20261123131543-0ef2b25abb66
 	github.com/ipfs/go-cid v0.6.2
 	github.com/ipfs/go-log/v2 v2.9.2
@@ -14,6 +14,7 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
+	github.com/whyrusleeping/cbor-gen v0.3.1
 	go.uber.org/zap v1.28.0
 )
 
@@ -70,7 +71,6 @@ require (
 	github.com/tklauser/numcpus v0.6.1 // indirect
 	github.com/valyala/bytebufferpool v1.0.0 // indirect
 	github.com/valyala/fasttemplate v1.2.2 // indirect
-	github.com/whyrusleeping/cbor-gen v0.3.1 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect

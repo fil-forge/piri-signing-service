@@ -63,10 +63,10 @@ github.com/ethereum/go-verkle v0.2.2 h1:I2W0WjnrFUIzzVPwm8ykY+7pL2d4VhlsePn4j7cn
 github.com/ethereum/go-verkle v0.2.2/go.mod h1:M3b90YRnzqKyyzBEWJGqj8Qff4IDeXnzFw0P9bFw3uk=
 github.com/ferranbt/fastssz v0.1.4 h1:OCDB+dYDEQDvAgtAGnTSidK1Pe2tW3nFV40XyMkTeDY=
 github.com/ferranbt/fastssz v0.1.4/go.mod h1:Ea3+oeoRGGLGm5shYAeDgu6PGUlcvQhE2fILyD9+tGg=
-github.com/fil-forge/filecoin-services/go v0.0.0-20260507172456-36ebe4467390 h1:h7SZVboCO1iPDtdxPJjs1fj4IVFq/dpDWFevkXtwgps=
-github.com/fil-forge/filecoin-services/go v0.0.0-20260507172456-36ebe4467390/go.mod h1:ur5fRrG8v9twwwRFdX7lquGza4liT6x/xAFW7T4XVIc=
-github.com/fil-forge/libforge v0.0.0-20261205101015-39b7b09d7a70 h1:RKbyOPawSafIktIdF0dkr0ySp5ka6cCB9ekR3GPrl7U=
-github.com/fil-forge/libforge v0.0.0-20261205101015-39b7b09d7a70/go.mod h1:3215A6H3hEru/LiEgU9odBIc/pH1yL5PNVNW6iVC+z8=
+github.com/fil-forge/filecoin-services/go v0.0.0-20261207074124-485c3f4d4704 h1:OQkPv3l5eo91n/Zt5lVQYPUiKHEKvgsmaudz3kY82D0=
+github.com/fil-forge/filecoin-services/go v0.0.0-20261207074124-485c3f4d4704/go.mod h1:ur5fRrG8v9twwwRFdX7lquGza4liT6x/xAFW7T4XVIc=
+github.com/fil-forge/libforge v0.0.0-20261207081842-301e17c6dcb5 h1:bGooj7l1wZWZaROyG+E3PQ9tnKKPFEgnUP37REAuwb8=
+github.com/fil-forge/libforge v0.0.0-20261207081842-301e17c6dcb5/go.mod h1:3215A6H3hEru/LiEgU9odBIc/pH1yL5PNVNW6iVC+z8=
 github.com/fil-forge/ucantone v0.0.0-20261123131543-0ef2b25abb66 h1:bjARwsoQ+D3xANVSIbCSQSUvb5ZR4GdGV8dRXnoD/cs=
 github.com/fil-forge/ucantone v0.0.0-20261123131543-0ef2b25abb66/go.mod h1:PJe9Lcv+QWawlM29ItA9y5JzFIs37gZ3jODxYKXbQkM=
 github.com/frankban/quicktest v1.14.6 h1:7Xjx+VpznH+oBnejlPUj8oUpdxnVs4f8XU8WnHkI4W8=
