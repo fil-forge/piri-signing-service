@@ -74,7 +74,7 @@ func init() {
 	rootCmd.Flags().String("signing-keystore-password", "", "Signing keystore password")
 	cobra.CheckErr(viper.BindPFlag("signing_keystore_password", rootCmd.Flags().Lookup("signing-keystore-password")))
 
-	rootCmd.Flags().String("storage-terms-allowlist", "", "Storage terms IDs each provider may create data sets with: <payee>=<id>[,<id>...] and default=<id> entries, separated by semicolons")
+	rootCmd.Flags().String("storage-terms-allowlist", "", "Storage terms IDs each provider may create data sets with: <payee>=<id>[,<id>...] and default=<id> entries, separated by semicolons or whitespace")
 	cobra.CheckErr(viper.BindPFlag("storage_terms_allowlist", rootCmd.Flags().Lookup("storage-terms-allowlist")))
 
 	rootCmd.Flags().Bool("require-storage-terms", false, "Refuse data set creates that carry no storage terms ID")

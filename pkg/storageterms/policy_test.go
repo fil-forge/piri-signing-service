@@ -3,6 +3,7 @@ package storageterms_test
 import (
 	"testing"
 
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/require"
 
 	"github.com/fil-forge/piri-signing-service/pkg/storageterms"
@@ -29,6 +30,10 @@ func TestStorageTermsAllowlistRefusesMalformedConfig(t *testing.T) {
 }
 
 func TestStorageTermsAllowlistReadsEntriesAcrossLines(t *testing.T) {
-	_, err := storageterms.New("\n  "+payee+"="+id+","+id+"\n  default="+id+"\n", false)
+	policy, err := storageterms.New("\n  "+payee+"="+id+"\n  default="+id+"\n", false)
 	require.NoError(t, err)
+
+	termsID := storageterms.ID(common.HexToHash(id))
+	other := common.HexToAddress("0x2222222222222222222222222222222222222222")
+	require.NoError(t, policy.Check(other, &termsID), "the default on the second line applies to an unlisted payee")
 }
