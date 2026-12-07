@@ -4,8 +4,15 @@
 // A provider is identified by the payee address in the create request. The
 // FilecoinWarmStorageService contract checks a create signature against the
 // registry payee of the provider whose worker submits the create, so a
-// signature made for one payee is usable only by the provider registered
-// with that payee.
+// signature made for one payee is usable only by providers registered with
+// that payee, and the data set's payments go to that payee. Any registrant
+// can name any payee, so providers that share a payee share its entry.
+//
+// The allowlist checks only an explicit terms ID. A create without one
+// selects the contract's legacy terms record, the zero ID, which the contract
+// cannot disable. Keeping a provider off the legacy terms takes
+// requireTerms plus an allowlist that leaves the zero ID out for that
+// provider.
 package storageterms
 
 import (

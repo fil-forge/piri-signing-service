@@ -120,9 +120,11 @@ the service signs any terms ID and any create without one.
 
 A provider is identified by the payee address in the request. The contract
 verifies a create signature against the registry payee of the provider that
-submits the create, so a signature made for one payee works only for the
-provider registered with that payee. The UCAN issuer does not identify a
-provider: the service grants delegations to any issuer that asks.
+submits the create, so a signature made for one payee works only for
+providers registered with that payee, and the data set's payments go to that
+payee. Any registrant can name any payee, so providers that share a payee
+share its allowlist entry. The UCAN issuer does not identify a provider: the
+service grants delegations to any issuer that asks.
 
 The allowlist is one string of entries separated by semicolons or whitespace.
 Each entry is `<payee>=<terms ID>[,<terms ID>...]`, or `default=<terms ID>` for
@@ -140,6 +142,13 @@ Once an allowlist is set, a provider with its own entry may use only the IDs in
 it, and any other provider may use only the default. With no default, a
 provider without an entry can create no data set with a terms ID. A malformed
 allowlist stops the service at startup.
+
+The allowlist checks only an explicit terms ID. A create without one selects
+the contract's legacy terms record, ID `0x00…00`, which the contract cannot
+disable, so while `require_storage_terms` is off every provider can create
+data sets on the legacy terms whatever the allowlist says. To keep a provider
+off the legacy terms, set `require_storage_terms=true` and leave the zero ID
+out of the IDs that provider may use.
 
 A refused create gets a failure receipt naming the provider's payee and the
 terms ID: `StorageTermsNotAllowed` for an ID outside the provider's list, and
