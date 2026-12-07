@@ -8,11 +8,11 @@
 // that payee, and the data set's payments go to that payee. Any registrant
 // can name any payee, so providers that share a payee share its entry.
 //
-// The allowlist checks only an explicit terms ID. A create without one
-// selects the contract's legacy terms record, the zero ID, which the contract
-// cannot disable. Keeping a provider off the legacy terms takes
-// requireTerms plus an allowlist that leaves the zero ID out for that
-// provider.
+// A create without a terms ID selects the contract's legacy terms record, the
+// zero ID, which the contract cannot disable. The allowlist therefore checks
+// such a create as a request for the zero ID: a provider gets a legacy create
+// signed only when the zero ID is among the IDs it may use. requireTerms
+// refuses every create without an ID, whatever the allowlist says.
 package storageterms
 
 import (
@@ -121,18 +121,21 @@ func parseID(s string) (ID, error) {
 //
 // With no allowlist configured, every terms ID is allowed. With one, a payee
 // listed on its own may use only its own IDs, and any other payee may use
-// only the default, if there is one.
+// only the default, if there is one. A create without an ID counts as a
+// request for the zero ID.
 func (p Policy) Check(payee common.Address, id *ID) error {
-	if id == nil {
-		if p.requireTerm {
-			return errors.New(RequiredErrorName,
-				"provider with payee %s sent no storage terms ID, and this service signs data set creates only with one",
-				payee.Hex())
-		}
-		return nil
+	if id == nil && p.requireTerm {
+		return errors.New(RequiredErrorName,
+			"provider with payee %s sent no storage terms ID, and this service signs data set creates only with one",
+			payee.Hex())
 	}
 	if p.providers == nil && p.defaultID == nil {
 		return nil
+	}
+	legacy := id == nil
+	if legacy {
+		// The contract gives a create without an ID the zero record.
+		id = &ID{}
 	}
 	allowed, ok := p.providers[payee]
 	if !ok && p.defaultID != nil {
@@ -142,6 +145,11 @@ func (p Policy) Check(payee common.Address, id *ID) error {
 		if a == *id {
 			return nil
 		}
+	}
+	if legacy {
+		return errors.New(NotAllowedErrorName,
+			"provider with payee %s sent no storage terms ID, which selects the legacy record %s, and that record is not allowed for it",
+			payee.Hex(), common.Hash(*id).Hex())
 	}
 	return errors.New(NotAllowedErrorName,
 		"storage terms ID %s is not allowed for provider with payee %s",

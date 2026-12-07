@@ -140,15 +140,14 @@ export SIGNING_SERVICE_REQUIRE_STORAGE_TERMS=true
 
 Once an allowlist is set, a provider with its own entry may use only the IDs in
 it, and any other provider may use only the default. With no default, a
-provider without an entry can create no data set with a terms ID. A malformed
+provider without an entry can create no data set. A malformed
 allowlist stops the service at startup.
 
-The allowlist checks only an explicit terms ID. A create without one selects
-the contract's legacy terms record, ID `0x00…00`, which the contract cannot
-disable, so while `require_storage_terms` is off every provider can create
-data sets on the legacy terms whatever the allowlist says. To keep a provider
-off the legacy terms, set `require_storage_terms=true` and leave the zero ID
-out of the IDs that provider may use.
+A create without a terms ID selects the contract's legacy terms record, ID
+`0x00…00`, which the contract cannot disable. The allowlist checks such a
+create as a request for the zero ID, so a provider gets one signed only when
+the zero ID is among the IDs it may use. `require_storage_terms=true` refuses
+every create without an ID, whatever the allowlist says.
 
 A refused create gets a failure receipt naming the provider's payee and the
 terms ID: `StorageTermsNotAllowed` for an ID outside the provider's list, and

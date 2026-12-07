@@ -56,8 +56,10 @@ func TestStorageTermsAllowlist(t *testing.T) {
 	err := create(unlistedPayee, &termsA)
 	require.ErrorContains(t, err, "storage terms ID "+common.Hash(termsA).Hex()+" is not allowed for provider with payee "+unlistedPayee.Hex())
 
-	// Legacy creates still sign while the switch is off.
-	require.NoError(t, create(listedPayee, nil))
+	// A create without an ID selects the contract's zero record, which is not
+	// among this provider's IDs.
+	err = create(listedPayee, nil)
+	require.ErrorContains(t, err, "provider with payee "+listedPayee.Hex()+" sent no storage terms ID, which selects the legacy record")
 }
 
 func TestStorageTermsAllowlistWithoutDefaultRefusesUnlistedProvider(t *testing.T) {

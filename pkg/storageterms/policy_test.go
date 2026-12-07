@@ -37,3 +37,22 @@ func TestStorageTermsAllowlistReadsEntriesAcrossLines(t *testing.T) {
 	other := common.HexToAddress("0x2222222222222222222222222222222222222222")
 	require.NoError(t, policy.Check(other, &termsID), "the default on the second line applies to an unlisted payee")
 }
+
+// A create without a terms ID gets the contract's zero record, so an
+// allowlist that leaves the zero ID out must refuse it.
+func TestStorageTermsAllowlistChecksALegacyCreateAsTheZeroID(t *testing.T) {
+	const zero = "0x0000000000000000000000000000000000000000000000000000000000000000"
+	listed := common.HexToAddress(payee)
+
+	policy, err := storageterms.New(payee+"="+id, false)
+	require.NoError(t, err)
+	require.ErrorContains(t, policy.Check(listed, nil), "legacy record")
+
+	policy, err = storageterms.New(payee+"="+id+","+zero, false)
+	require.NoError(t, err)
+	require.NoError(t, policy.Check(listed, nil), "a provider allowed the zero ID may create without an ID")
+
+	policy, err = storageterms.New("", false)
+	require.NoError(t, err)
+	require.NoError(t, policy.Check(listed, nil), "with no allowlist every create is signed")
+}
