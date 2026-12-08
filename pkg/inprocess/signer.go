@@ -40,6 +40,19 @@ func (s *Signer) SignCreateDataSet(_ context.Context,
 	return s.signer.SignCreateDataSet(clientDataSetId, payee, metadata)
 }
 
+// SignCreateDataSetWithStorageTerms signs a CreateDataSetWithStorageTerms
+// operation directly.
+func (s *Signer) SignCreateDataSetWithStorageTerms(_ context.Context,
+	_ ucan.Issuer,
+	clientDataSetId *big.Int,
+	payee common.Address,
+	metadata []eip712.MetadataEntry,
+	storageTermsID [32]byte,
+	_ []ucan.Delegation,
+	_ ...invocation.Option) (*eip712.AuthSignature, error) {
+	return s.signer.SignCreateDataSetWithStorageTerms(clientDataSetId, payee, metadata, storageTermsID)
+}
+
 // SignAddPieces signs an AddPieces operation directly.
 func (s *Signer) SignAddPieces(_ context.Context,
 	_ ucan.Issuer,
