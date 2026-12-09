@@ -4,8 +4,8 @@ go 1.27.0
 
 require (
 	github.com/ethereum/go-ethereum v1.16.7
-	github.com/fil-forge/filecoin-services/go v0.0.0-20261207074124-485c3f4d4704
-	github.com/fil-forge/libforge v0.0.0-20261207081842-301e17c6dcb5
+	github.com/fil-forge/filecoin-services/go v0.0.0-20261209094506-4bf7db097eec
+	github.com/fil-forge/libforge v0.0.0-20261209094316-a8de1ab9bada
 	github.com/fil-forge/ucantone v0.0.0-20261123131543-0ef2b25abb66
 	github.com/ipfs/go-cid v0.6.2
 	github.com/ipfs/go-log/v2 v2.9.2
